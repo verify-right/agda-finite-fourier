@@ -14,4 +14,6 @@
 - [Quotient character descent and orthogonality](docs/012_quotient-characters.md)
 - [Weighted character sums](docs/013_weighted-character-sums.md)
 - [Autocorrelation and flat spectra](docs/014_autocorrelation.md)
+- [Hermite factorization for a power filter](docs/015_hermite-factorization.md)
 
+- [Vandermonde recovery from power sums](docs/016_vandermonde-recovery.md)

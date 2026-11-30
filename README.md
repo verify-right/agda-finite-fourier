@@ -4,6 +4,8 @@ Constructive proofs of finite Fourier identities. Uses commutative rings from Ag
 
 The goal: develop reusable mathematics for number-theoretic transforms, cryptography and error-correcting codes.
 
+Depends on the Agda standard library 2.4.1 and agda-polynomial-algebra; register both in `~/.agda/libraries`. CI uses agda-polynomial-algebra at revision `51becae`, pinned in [agda.yml](.github/workflows/agda.yml).
+
 ## Results
 
 ### Finite sums, linearity, exchange of summation and Kronecker delta.
@@ -160,6 +162,32 @@ Requires a separated bicharacter and an invertible group order.
 
 See: [Nicholson]; Agda stdlib: `Algebra.Construct.Pointwise`, `Algebra.Morphism.RingMonomorphism`.
 
+## Hermite spectral repair
+
+[Hermite.agda](src/Fourier/Hermite.agda) proves a division-free second-order factorization for the power filter over any commutative ring. Given `u * nat n ≈ 1#` and `z ^ n ≈ 1#`, the discrepancy factors as `(x - z)` on both sides. The coefficient is computed by the recursive second divided difference `curvature`; no polynomial division or field structure is required. This is a port of the constructive result in Quest 30, `Spectral/Hermite.agda`.
+
+The exact signature is:
+
+```agda
+factor : ∀ n u z → u * nat n ≈ 1# → z ^ n ≈ 1# → ∀ x →
+  filter n u x ≈ z + (x - z) * (quotient n u z x * (x - z))
+```
+
+The proof evaluates the division-free factorization pointwise; [Lean's hermiteFilter_factor](https://github.com/openai/math/blob/92b516ef8e2abf66c3db7aa31438d3010bc7956f/lean/OAI/LinearAlgebra/FiniteFourier/PrimeRepair.lean) states the analogous identity in the polynomial ring.
+
+## Vandermonde recovery
+
+[Vandermonde.agda](src/Fourier/Vandermonde.agda) recovers amplitudes $x_i$ at known nodes $r_i$ from the power sums $h_j=\sum_i r_i^{\,j}x_i$ for $j=0,\dots,n-1$. Only the differences of the nodes need inverses, given as `Units` from the agda-polynomial-algebra library. Zero may be a node.
+
+```agda
+recover-correct : ∀ {n} (nodes : Vec Carrier n) (gaps : N.Units nodes) x h →
+  (∀ j → h j ≈ check nodes x (F.toℕ j)) → ∀ i → recover nodes gaps h i ≈ x i
+```
+
+`recover` pairs the checks with the coefficients of the Newton interpolant of the delta function at node `i`. `pair-checks` shows that this pairing evaluates the interpolant at every node, so `at-nodes` and `select` finish the proof. No determinant is computed. [VandermondeExamples.agda](src/Fourier/VandermondeExamples.agda) recovers three amplitudes modulo 17.
+
+Ported from Quest 30, `Spectral/Vandermonde.agda`. [OpenAI PrimeRepairVandermonde.lean] proves the corresponding left inverse, `repairCheck_leftInverse`, through a Vandermonde minor.
+
 ## Character completeness
 
 Every character occurs in an injective Fourier table over
@@ -266,7 +294,7 @@ See: [Conrad].
 | Agda theorem | Meaning |
 |---|---|
 | `principal`, `retained`, `discarded` | Compute the three character coefficients. |
-| `retained-ratio` | Compute the retained coefficient without division. |
+| `retained-ratio` | Denominator-cleared identity for the retained coefficient. |
 | `lemma6-1` | Fourier expansion of a normalized weighted average. |
 
 Inspired by Lemma 6.1 of *Dirichlet L-functions and the Critical Line*
@@ -351,5 +379,6 @@ See: OpenAI's CirculantHadamard/CyclicNorm.lean,
 [Mathlib AddCharacter.lean]: https://github.com/leanprover-community/mathlib4/blob/0df444a360eaa60ab8c11dca51a86af692955474/Mathlib/NumberTheory/LegendreSymbol/AddCharacter.lean
 [Mathlib ZMod.lean]: https://github.com/leanprover-community/mathlib4/blob/0df444a360eaa60ab8c11dca51a86af692955474/Mathlib/Analysis/Fourier/ZMod.lean
 [Isabelle NTT]: https://isa-afp.org/entries/Number_Theoretic_Transform.html
+[OpenAI PrimeRepairVandermonde.lean]: https://github.com/openai/math/blob/92b516ef8e2abf66c3db7aa31438d3010bc7956f/lean/OAI/LinearAlgebra/FiniteFourier/PrimeRepairVandermonde.lean
 [When Agda met Vampire]: https://arxiv.org/abs/2602.18844
 [Mathlib NTT PR #41924]: https://github.com/leanprover-community/mathlib4/pull/41924
