@@ -30,3 +30,20 @@ Modulo 17, $4^2=-1$ and $4^4=1$. For order four the Hermite scalar is $u=13$, th
 ## 4. All frequencies in ordinary coordinates
 
 The program never computes a spectrum. It applies the predictor `P`, forms the two check blocks from the ordinary rows, and sends back the interpolated corrections and $z$ times them through the inverse basis change. Because the checks commute with the basis change and `P` acts diagonally, the one-frequency argument applies at every frequency at once; `exact` states the result in ordinary coordinates ([Program.agda](../src/Fourier/Repair/Program.agda)).
+
+## 5. A product of binary queries
+
+Specialize the predictor to the sign predictor of section 1. The target at frequency $\nu$ is the product of the query signs, and the rows outside the window are exactly the exceptional rows. `BinaryRepair.Product.With.correct` concludes that the repaired output is the composition of the queries on each row. `Windows.Automatic` computes the exceptional rows from the bit labels, given inverses of the differences of all nodes ([BinaryRepair.agda](../src/Fourier/Repair/BinaryRepair.agda), [Windows.agda](../src/Fourier/Repair/Windows.agda)).
+
+## 6. Example: two points modulo 17
+
+Use the two-point Fourier transform $(a,b)\mapsto(a+b,a-b)$ modulo 17, with inverse factor $9=2^{-1}$. The first two queries are the identity. The third is convolution with $(0,1)$, which exchanges $a$ and $b$; the convolution theorem gives its multipliers $+1$ and $-1$. Repair on four rows gives:
+
+| Input | Repaired output |
+|---|---|
+| (1,2) | (2,1) |
+| (3,5) | (5,3) |
+| (7,11) | (11,7) |
+| (13,16) | (16,13) |
+
+`exact-swap` proves the swap for every input, and `demo-correct` derives this table from it ([Example.agda](../src/Fourier/Repair/Example.agda)).

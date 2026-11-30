@@ -226,6 +226,18 @@ exact : ∀ j i → output j i ≈ from (λ ν → z ν * to (X j) ν) i
 
 Given a linear equivalence `to`/`from` (the Fourier basis), a predictor `P` acting diagonally with multipliers `p ν j`, targets `z ν` with `z ν ^ order ≈ 1#`, `u * nat order ≈ 1#`, and agreement of `p` with `z` off the selected rows at each frequency, the program computes multiplication by `z` at every frequency on every row. The batch may be empty and the selections may be smaller than the table budget.
 
+### Exact binary query product
+
+[BinaryRepair.agda](src/Fourier/Repair/BinaryRepair.agda), [Windows.agda](src/Fourier/Repair/Windows.agda), [TwoPoint.agda](src/Fourier/Repair/TwoPoint.agda), [Example.agda](src/Fourier/Repair/Example.agda)
+
+| Agda theorem | Meaning |
+|---|---|
+| `BinaryRepair.Product.With.correct : (∀ j x ν → to (lookup qs j x) ν ≈ sign (lookup ks j ν) * to x ν) → ∀ X i a → apply-all X i a ≈ sequence qs (X i) a` | If each query acts by a known sign at each frequency, the repaired output on every independent row is the composition of the queries. |
+| `Windows.Automatic.window : Newton.Units nodes → ∀ ν → Product.Window ν` | Compute the exceptional rows at each frequency from the bit labels; the budget is the largest count over all frequencies. |
+| `Example.exact-swap : ∀ X i a → Repair.apply-all X i a ≈ swap (X i) a` | For every four-row input modulo 17, repair implements the cyclic shift on each row. |
+
+Parameters: a linear equivalence (the common basis), an inverse of 2, row nodes and shifts, a signed window start and degree bound, the query operators and their spectral bit labels. A window at each frequency supplies the selected rows, unit differences of their nodes, a size bound, and evidence that the other rows lie inside the window.
+
 ## Character completeness
 
 Every character occurs in an injective Fourier table over
