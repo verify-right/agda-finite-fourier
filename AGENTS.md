@@ -9,6 +9,21 @@
 9. Document mathematical reasoning, not development history. Keep decision log. (no AI slop)
 10. Do not repeat information across documents, except tutorials. (DRY)
 11. Do not present aliases, reused proofs or reformulations of established mathematics as original contributions. (honesty)
-12. After each PR, identify reusable algebraic and categorical abstractions, their laws and universal properties. Refactor proofs to demonstrate reuse. (refactor)
-13. For each data structure, investigate type theory rules: dependent introduction, elimination and computation rules. Use them to simplify proofs. (refactor)
-14. After each PR consider reuse of proofs and generalization of existing results. (refactor)
+12. After each PR, identify reusable algebraic and categorical abstractions, their laws and universal properties, previous results. Refactor proofs to demonstrate reuse. (refactor)
+13. For each data structure, investigate type theory rules: dependent introduction, elimination and computation rules, include formation and uniqueness (η) rules where applicable. Use them to simplify proofs. (refactor)
+14. Prefer sums, products and indexed types. Make invalid states unrepresentable.
+15. Use the weakest sufficient assumptions and parametric polymorphism.
+16. Minimize primitive definitions. Derive operations and properties rather than defining them independently.
+17. Prefer compositional abstractions, homomorphisms and equational reasoning.
+18. Keep definitions and proofs small, transparent and independently reusable.
+19. Separate specifications from optimized implementations; prove their equivalence.
+20. Include executable examples demonstrating the computational content of proofs.
+21. Every commit must type-check. Never weaken existing theorem statements merely to simplify proofs.
+22. Avoid speculative abstractions. Demonstrate their value by eliminating existing code or proofs.
+23. Design coherent calculi. Define minimal syntax, composition operators, semantics and equational laws. Derive higher-level operations.
+24. Ensure closure under composition. Composing valid objects should preserve their relevant invariants.
+25. Prefer canonical constructions. Investigate free constructions, initial algebras, adjunctions and universal properties.
+26. Make equivalence explicit. Distinguish definitional, propositional, algebraic and observational equality.
+27. Separate syntax from semantics. Support multiple interpretations of the same mathematical structure and prove their correspondence.
+28. Prefer orthogonal primitives. Each primitive should contribute expressive power not already available through composition.
+29. Preserve abstraction boundaries. Prove results against interfaces and laws, independently of representations.
