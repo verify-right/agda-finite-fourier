@@ -17,3 +17,4 @@
 - [Hermite factorization for a power filter](docs/015_hermite-factorization.md)
 
 - [Vandermonde recovery from power sums](docs/016_vandermonde-recovery.md)
+- [Spectral repair](docs/017_spectral-repair.md)

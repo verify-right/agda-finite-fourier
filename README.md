@@ -188,6 +188,21 @@ recover-correct : ∀ {n} (nodes : Vec Carrier n) (gaps : N.Units nodes) x h →
 
 Ported from Quest 30, `Spectral/Vandermonde.agda`. [OpenAI PrimeRepairVandermonde.lean] proves the corresponding left inverse, `repairCheck_leftInverse`, through a Vandermonde minor.
 
+## Spectral repair
+
+Constructive core of the spectral repair theorem: a predictor that is correct at most rows of each frequency, together with two blocks of power-sum checks, computes a transform exactly on every row. Ported from Quest 30 `Spectral/*`. [Tutorial](docs/017_spectral-repair.md)
+
+### Binary sign prediction
+
+[Prediction.agda](src/Fourier/Repair/Prediction.agda), [Binary.agda](src/Fourier/Repair/Binary.agda)
+
+| Agda theorem | Meaning |
+|---|---|
+| `predict-window : ∀ {m} (bs : Vec Bool m) u d k t → Offset u (count bs) k → k ≤ d → eval (polynomial m d t (shift-start u)) (map bit bs) ≈ k Power.× (1# + t)` | A squarefree polynomial of degree at most `d` evaluates to $(1+t)^k$ on inputs of weight `lo + k`, for $0\le k\le d$. The lower endpoint is a signed integer. |
+| `predict-correct : ∀ {m} (β k : Vec Bool m) lo d offset → Offset lo (count (zipWith _xor_ β k)) offset → offset ≤ d → predict β k lo d ≈ phase k` | On a row shifted by `β`, the predictor gives the product of the original signs inside the window. |
+
+The coefficients are binomial coefficients of $(1+T)^{c-\mathrm{lo}}$, computed by Pascal recurrences, so they stay integral even when $d!$ vanishes in the ring.
+
 ## Character completeness
 
 Every character occurs in an injective Fourier table over
