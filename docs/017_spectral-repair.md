@@ -26,3 +26,7 @@ Set $g(y)=y-u(y^{\ell+1}-y)$, where $u\ell=1$. The Hermite factorization gives $
 ## 3. A root of order four
 
 Modulo 17, $4^2=-1$ and $4^4=1$. For order four the Hermite scalar is $u=13$, the inverse of $4$. Take nodes $(0,4,8)$, input $(3,5,2)$, predictions $(3,5,4)$ and target $4$. The first two rows need repair. The error amplitudes are $((3-4)\cdot 3,(5-4)\cdot 5,0)=(14,5,0)$, with zeroth and first checks $2$ and $3$. The two-node system recovers $5$ at node $4$, then $14$ at node $0$. The local repair returns $(12,3,8)=4\cdot(3,5,2)$. Agda checks this by evaluation ([OrderFour.agda](../src/Fourier/Repair/OrderFour.agda)).
+
+## 4. All frequencies in ordinary coordinates
+
+The program never computes a spectrum. It applies the predictor `P`, forms the two check blocks from the ordinary rows, and sends back the interpolated corrections and $z$ times them through the inverse basis change. Because the checks commute with the basis change and `P` acts diagonally, the one-frequency argument applies at every frequency at once; `exact` states the result in ordinary coordinates ([Program.agda](../src/Fourier/Repair/Program.agda)).

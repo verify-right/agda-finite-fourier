@@ -215,6 +215,17 @@ The coefficients are binomial coefficients of $(1+T)^{c-\mathrm{lo}}$, computed 
 
 The proof combines `recover-correct` (Vandermonde recovery) with `factor` (Hermite factorization). No inverse of $p_i - z$ is used.
 
+### Full-rate repair in ordinary coordinates
+
+[Program.agda](src/Fourier/Repair/Program.agda)
+
+```agda
+-- in Coordinates.Repair.Run.Proof
+exact : ∀ j i → output j i ≈ from (λ ν → z ν * to (X j) ν) i
+```
+
+Given a linear equivalence `to`/`from` (the Fourier basis), a predictor `P` acting diagonally with multipliers `p ν j`, targets `z ν` with `z ν ^ order ≈ 1#`, `u * nat order ≈ 1#`, and agreement of `p` with `z` off the selected rows at each frequency, the program computes multiplication by `z` at every frequency on every row. The batch may be empty and the selections may be smaller than the table budget.
+
 ## Character completeness
 
 Every character occurs in an injective Fourier table over
