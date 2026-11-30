@@ -215,6 +215,19 @@ The coefficients are binomial coefficients of $(1+T)^{c-\mathrm{lo}}$, computed 
 
 The proof combines `recover-correct` (Vandermonde recovery) with `factor` (Hermite factorization). No inverse of $p_i - z$ is used.
 
+### Linearity of the check table
+
+[TableLinearity.agda](src/Fourier/Repair/TableLinearity.agda)
+
+```agda
+-- in Combination.At
+first-mix : ∀ h k h′ k′ i →
+  lookup (first (λ j → mix (h j) (h′ j)) (λ j → mix (k j) (k′ j))) i ≈
+  mix (lookup (first h k) i) (lookup (first h′ k′) i)
+```
+
+On arbitrary check blocks, the first output of the table preserves `mix a b = a + c * b` in both inputs at once. The proof uses uniqueness of Newton interpolation (`recover`).
+
 ### Full-rate repair in ordinary coordinates
 
 [Program.agda](src/Fourier/Repair/Program.agda)
