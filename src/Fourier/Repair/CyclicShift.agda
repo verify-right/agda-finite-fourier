@@ -22,11 +22,11 @@ import Fourier.Repair.Local R as L
 import Fourier.Repair.Program R as P
 import Algebra.FinitePowerOrder *-monoid as O
 import Algebra.Properties.Monoid.Mult *-monoid as Pow
+import Algebra.Properties.Monoid.Sum +-monoid as Sum
 
 private
   order-nat : ∀ n → nat n ≈ order n
-  order-nat N.zero = refl
-  order-nat (suc n) = +-cong refl (order-nat n)
+  order-nat n = sym (Sum.sum-replicate n)
 
 module Root (q : Carrier) (period : O.Period q p) where
   open Cyclic.Root q period
