@@ -12,7 +12,11 @@ import Algebra.Properties.CommutativeSemigroup +-commutativeSemigroup as A
 import Algebra.Properties.CommutativeSemigroup *-commutativeSemigroup as M
 import Algebra.Solver.Ring.NaturalCoefficients.Default commutativeSemiring as S
 open S using (solve; _:=_; _:+_; _:*_)
-open import Algebra.FinitePowerOrder *-monoid using (_^_)
+import Algebra.Properties.Monoid.Mult *-monoid as Power
+
+infixr 8 _^_
+_^_ : Carrier → ℕ → Carrier
+x ^ n = n Power.× x
 import Algebra.Properties.Monoid.Mult +-monoid as Sum
 
 -- The ring numeral n, as the standard library's n-fold sum n × 1#.

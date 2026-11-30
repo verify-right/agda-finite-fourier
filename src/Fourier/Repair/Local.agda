@@ -11,7 +11,7 @@ import Data.Fin.Base as F
 open import Data.Sum.Base using (inj₁; inj₂)
 open import Data.Product.Base using (_,_)
 import Relation.Binary.PropositionalEquality as E
-open import Fourier.Hermite R
+open import Fourier.Hermite R hiding (_^_)
 open import Fourier.Repair.Checks R
 open import Fourier.Vandermonde R using (check)
 import Polynomial.Newton R as N
