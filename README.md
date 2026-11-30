@@ -238,6 +238,17 @@ Given a linear equivalence `to`/`from` (the Fourier basis), a predictor `P` acti
 
 Parameters: a linear equivalence (the common basis), an inverse of 2, row nodes and shifts, a signed window start and degree bound, the query operators and their spectral bit labels. A window at each frequency supplies the selected rows, unit differences of their nodes, a size bound, and evidence that the other rows lie inside the window.
 
+### Cyclic NTT and convolution
+
+[CyclicShift.agda](src/Fourier/Repair/CyclicShift.agda)
+
+```agda
+-- in Root.With.Repair, for the cyclic group of order p = suc m
+repair-shift : ∀ X j i → Run.output X j i ≈ shift (X j) i
+```
+
+For a cyclic NTT with root `q` of period `p`, `shift` is convolution with the impulse at `t`. Its multiplier at frequency `ν` is $z_\nu=q^{\nu t}$ (`shift-law`, from `convolution-hom`), and $z_\nu^{\,p}=1$ (`root-law`). A predictor that is diagonal in the NTT basis and agrees with $z$ off the selected rows therefore repairs to the cyclic shift. Requires the hypotheses of `Root.cyclic-inversion` and an inverse of $p$.
+
 ## Character completeness
 
 Every character occurs in an injective Fourier table over

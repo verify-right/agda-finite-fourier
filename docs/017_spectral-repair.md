@@ -47,3 +47,14 @@ Use the two-point Fourier transform $(a,b)\mapsto(a+b,a-b)$ modulo 17, with inve
 | (13,16) | (16,13) |
 
 `exact-swap` proves the swap for every input, and `demo-correct` derives this table from it ([Example.agda](../src/Fourier/Repair/Example.agda)).
+
+## 7. Cyclic NTT
+
+For the cyclic transform of length $p$ with root $q$, translation by $t$ is convolution with the impulse at $t$. The convolution theorem gives its multiplier $q^{\nu t}$ at frequency $\nu$, and $(q^{\nu t})^p=1$. So the order needed by the Hermite filter is the length $p$ itself, and the program of section 4 computes the translation exactly. `repair-shift` identifies the repaired operator with the shift in ordinary coordinates, using cyclic Fourier inversion ([CyclicShift.agda](../src/Fourier/Repair/CyclicShift.agda)).
+
+## References
+
+* The constructive Quest 30 development, from which these modules are ported.
+* [OpenAI/math, finite Fourier repair](https://github.com/openai/math/tree/92b516ef8e2abf66c3db7aa31438d3010bc7956f/lean/OAI/LinearAlgebra/FiniteFourier): `hermiteFilter_factor`, `repairCheck_leftInverse`, `exists_correct_hermiteRepairProgram`, `exists_correct_queryPencilRepair`.
+
+The concentration bounds and the asymptotic circuit theorem of the Lean development are not formalized here.
