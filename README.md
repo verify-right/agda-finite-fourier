@@ -203,6 +203,18 @@ Constructive core of the spectral repair theorem: a predictor that is correct at
 
 The coefficients are binomial coefficients of $(1+T)^{c-\mathrm{lo}}$, computed by Pascal recurrences, so they stay integral even when $d!$ vanishes in the ring.
 
+### Repair at one frequency
+
+[Checks.agda](src/Fourier/Repair/Checks.agda), [Local.agda](src/Fourier/Repair/Local.agda), [OrderFour.agda](src/Fourier/Repair/OrderFour.agda)
+
+| Agda theorem | Meaning |
+|---|---|
+| `Checks.Table.lift-at : ∀ v k → lift xs (coefficients v) (embed q k) ≈ v k` | Interpolate prescribed values on the selected rows, pad the coefficients and evaluate: the values come back. |
+| `Local.At.With.correct : Off rows (λ i → p i ≈ z) → u * nat order ≈ 1# → z ^ order ≈ 1# → ∀ x hp hx → (∀ h → hp h ≈ check nodes (λ i → p i * x i) (F.toℕ h)) → (∀ h → hx h ≈ check nodes x (F.toℕ h)) → ∀ i → let y = p i; v = lift nodes (first hp hx) i in (filter order u y * x i - y * v) + z * v ≈ z * x i` | Two check blocks cancel the prediction error at every row. Each row may carry an independent input. |
+| `OrderFour.example₄ : demo₄ E.≡ (12 ∷ 3 ∷ 8 ∷ [])` | Repair at a fourth root of unity modulo 17 with two exceptional rows, computed by evaluation. |
+
+The proof combines `recover-correct` (Vandermonde recovery) with `factor` (Hermite factorization). No inverse of $p_i - z$ is used.
+
 ## Character completeness
 
 Every character occurs in an injective Fourier table over
