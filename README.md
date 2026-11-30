@@ -160,6 +160,19 @@ Requires a separated bicharacter and an invertible group order.
 
 See: [Nicholson]; Agda stdlib: `Algebra.Construct.Pointwise`, `Algebra.Morphism.RingMonomorphism`.
 
+## Hermite spectral repair
+
+[Hermite.agda](src/Fourier/Hermite.agda) proves a division-free second-order factorization for the power filter over any commutative ring. Given `u * nat n ≈ 1#` and `z ^ n ≈ 1#`, the discrepancy factors as `(x - z)` on both sides. The coefficient is computed by the recursive second divided difference `curvature`; no polynomial division or field structure is required. This is a port of the constructive result in Quest 30, `Spectral/Hermite.agda`.
+
+The exact signature is:
+
+```agda
+factor : ∀ n u z → u * nat n ≈ 1# → z ^ n ≈ 1# → ∀ x →
+  filter n u x ≈ z + (x - z) * (quotient n u z x * (x - z))
+```
+
+The proof evaluates the division-free factorization pointwise; [Lean's hermiteFilter_factor](https://github.com/openai/math/blob/92b516ef8e2abf66c3db7aa31438d3010bc7956f/lean/OAI/LinearAlgebra/FiniteFourier/PrimeRepair.lean) states the analogous identity in the polynomial ring.
+
 ## Character completeness
 
 Every character occurs in an injective Fourier table over
@@ -266,7 +279,7 @@ See: [Conrad].
 | Agda theorem | Meaning |
 |---|---|
 | `principal`, `retained`, `discarded` | Compute the three character coefficients. |
-| `retained-ratio` | Compute the retained coefficient without division. |
+| `retained-ratio` | Denominator-cleared identity for the retained coefficient. |
 | `lemma6-1` | Fourier expansion of a normalized weighted average. |
 
 Inspired by Lemma 6.1 of *Dirichlet L-functions and the Critical Line*
