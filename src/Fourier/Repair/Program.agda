@@ -4,7 +4,7 @@ open import Level using (0ℓ)
 module Fourier.Repair.Program (R : CommutativeRing 0ℓ 0ℓ) where
 
 open CommutativeRing R hiding (zero)
-open import Fourier.Hermite R
+open import Fourier.Hermite R hiding (_^_)
 open import Fourier.Vandermonde R
 open import Fourier.Repair.Checks R using (lift; Off)
 import Fourier.Repair.Local R as Local

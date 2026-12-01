@@ -9,9 +9,11 @@ import Data.Nat.Properties as NP
 open import Data.Integer.Base using (ℤ; +_; -[1+_])
 open import Data.Bool.Base using (Bool; true; false)
 open import Data.Vec.Base using (Vec; []; _∷_; map)
+import Data.Fin.Base as F
 import Relation.Binary.PropositionalEquality as E
 import Algebra.Properties.CommutativeSemigroup +-commutativeSemigroup as A
 import Algebra.Properties.Monoid.Mult *-monoid as Power
+import Polynomial.Vector semiring as V
 
 Stream = ℕ → Carrier
 infix 4 _∼_
@@ -71,17 +73,29 @@ translate : ∀ u c k → Offset u c k → iter c up (shift-start u) ∼ iter k 
 translate (+ n) .(k N.+ n) k E.refl j = trans (compose k n (shift-start (+ n)) j) (advance-cong k (cancel n one) j)
 translate -[1+ n ] c .(c N.+ suc n) E.refl j = sym (compose c (suc n) one j)
 
+-- The first d + 1 coefficients of a stream, lowest degree first.
+prefix : ∀ d → Stream → Vec Carrier (suc d)
+prefix zero f = f 0 ∷ []
+prefix (suc d) f = f 0 ∷ prefix d (λ j → f (suc j))
+
+-- Horner evaluation of the first d + 1 coefficients.
 horner : ℕ → Carrier → Stream → Carrier
-horner zero t f = f 0
-horner (suc d) t f = f 0 + t * horner d t (λ j → f (suc j))
+horner d t f = V.eval (prefix d f) t
+
+prefix-cong : ∀ d {f g} → f ∼ g → prefix d f V.≈ᵖ prefix d g
+prefix-cong zero eq F.zero = eq 0
+prefix-cong (suc d) eq F.zero = eq 0
+prefix-cong (suc d) eq (F.suc i) = prefix-cong d (λ j → eq (suc j)) i
 
 horner-cong : ∀ d t {f g} → f ∼ g → horner d t f ≈ horner d t g
-horner-cong zero t eq = eq 0
-horner-cong (suc d) t eq = +-cong (eq 0) (*-cong refl (horner-cong d t (λ i → eq (suc i))))
+horner-cong d t {f} {g} eq = V.eval-cong (prefix d f) (prefix d g) (prefix-cong d eq) t
 
 private
+  constant : ∀ a t → a + t * 0# ≈ a
+  constant a t = trans (+-cong refl (zeroʳ t)) (+-identityʳ a)
+
   add-values : ∀ d t f g → horner d t (λ i → f i + g i) ≈ horner d t f + horner d t g
-  add-values zero t f g = refl
+  add-values zero t f g = trans (constant _ t) (sym (+-cong (constant (f 0) t) (constant (g 0) t)))
   add-values (suc d) t f g = trans (+-cong refl (*-cong refl (add-values d t (λ i → f (suc i)) (λ i → g (suc i)))))
     (trans (+-cong refl (distribˡ t _ _)) (A.medial _ _ _ _))
 
@@ -95,11 +109,11 @@ private
   high (suc k) (suc j) (s≤s h) = trans (+-cong (high k (suc j) (NP.m≤n⇒m≤1+n h)) (high k j h)) (+-identityˡ _)
 
   trim : ∀ d t f → f (suc d) ≈ 0# → horner (suc d) t f ≈ horner d t f
-  trim zero t f vanish = trans (+-cong refl (trans (*-cong refl vanish) (zeroʳ t))) (+-identityʳ _)
+  trim zero t f vanish = +-cong refl (*-cong refl (trans (constant (f 1) t) vanish))
   trim (suc d) t f vanish = +-cong refl (*-cong refl (trim d t (λ i → f (suc i)) vanish))
 
 binomial : ∀ k d t → k ≤ d → horner d t (iter k up one) ≈ k Power.× (1# + t)
-binomial zero zero t h = refl
+binomial zero zero t h = constant 1# t
 binomial zero (suc d) t h = trans (trim d t one refl) (binomial zero d t z≤n)
 binomial (suc k) (suc d) t (s≤s le) = trans (pascal d t (iter k up one))
   (trans (+-cong (trans (trim d t (iter k up one) (high k (suc d) (s≤s le))) ih) (*-cong refl ih))
