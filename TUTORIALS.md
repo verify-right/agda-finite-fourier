@@ -18,3 +18,4 @@
 
 - [Vandermonde recovery from power sums](docs/016_vandermonde-recovery.md)
 - [Spectral repair](docs/017_spectral-repair.md)
+- [Negacyclic number-theoretic transforms](docs/018_negacyclic-ntt.md)

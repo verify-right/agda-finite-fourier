@@ -22,7 +22,7 @@ jobs:
       - uses: actions/checkout@v5
         with:
           repository: verify-right/agda-polynomial-algebra
-          ref: 51becae445d8b88d54000543aceff105b5469464
+          ref: d917847d088a0ad555207c6264538a0e15a0c55b
           path: _deps/agda-polynomial-algebra
 
       - uses: actions/checkout@v5

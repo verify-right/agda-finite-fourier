@@ -418,6 +418,27 @@ See: OpenAI's CirculantHadamard/CyclicNorm.lean,
 | `all-signals` | Verify the selector for every four-element signal. |
 | `flat-row` | Verify the flat spectrum of a cyclic row. |
 
+## Number-theoretic transforms for $X^n+1$
+
+The `NTT.*` modules prove the fast negacyclic transforms used by ML-KEM and ML-DSA, over any commutative ring with the required roots. Polynomials and negacyclic products come from agda-polynomial-algebra; residues and orders from agda-number-theory. [Tutorial](docs/018_negacyclic-ntt.md).
+
+| Agda | Mathematical content |
+|---|---|
+| [`NTT.Butterfly.butterfly-roundtrip`](src/NTT/Butterfly.agda) | If $z'z=-1$, the Gentleman–Sande butterfly $(u,v)\mapsto(u+v,\,z'(v-u))$ maps $(a+zb,\,a-zb)$ to $(2a,2b)$. |
+| [`NTT.VectorButterflyEvaluation`](src/NTT/VectorButterflyEvaluation.agda) `eval-plus`, `eval-minus` | The coefficientwise butterfly outputs $a \pm zb$ evaluate to $a(x) \pm z\,b(x)$. |
+| [`NTT.Radix2Inverse.scaled-recover`](src/NTT/Radix2Inverse.agda) | For a twiddle schedule with $z'z=-1$ at every node and $f \cdot 2^h = 1$, the inverse layers recover the input of the forward layers. |
+| [`Fourier.ScheduleInverse.product-correct`](src/Fourier/ScheduleInverse.agda) | $\mathrm{NTT}^{-1}(\mathrm{NTT}(a)\odot\mathrm{NTT}(b)) = ab$ in $R[X]/(X^{2^h}+1)$, modulo the ring equality, when each twiddle squares to its parent's (`RootSchedule`). |
+| [`NTT.Radix2Modular.product-exact`](src/NTT/Radix2Modular.agda) | Over $\mathbb{Z}_q$ with canonical representatives the product equation holds as an equality of vectors. |
+| [`NTT.Radix2Certificates`](src/NTT/Radix2Certificates.agda) | Decision procedures for the two schedule conditions on a table modulo $q$. |
+| [`NTT.QuadraticConvolutionProduct.residue-product`](src/NTT/QuadraticConvolutionProduct.agda) | If $w^n=-1$, the residue map $R[X]/(X^{2n}+1)\to R[u]/(u^2-w)$ is multiplicative. It uses `Polynomial.Projection.split-map-eval` with the homomorphism $a\mapsto a+0u$. |
+| [`NTT.QuadraticRing`](src/NTT/QuadraticRing.agda) | $R[u]/(u^2-w)$ as a `CommutativeRing`. |
+| [`Fourier.Polynomial.evaluation-transform`](src/Fourier/Polynomial.agda) | Evaluation at $z^{2r+1}$ is row $r$ of the cyclic transform with kernel $z^2$ applied to $a_jz^j$. |
+| [`Fourier.Unwind.Circuit.identify-as`](src/Fourier/Unwind.agda) | An inverse transform that recovers preimages of such a forward transform is given by the inverse Fourier formula, twisted by $z^{-j}$. |
+| [`Fourier.Butterfly.forward-point`](src/Fourier/Butterfly.agda), [`Fourier.Twiddle`](src/Fourier/Twiddle.agda) `forward`, `roundtrip` | The butterfly at $z=1$ is the two-point Fourier transform; with twiddle $z$ it is that transform after scaling the input by $\mathrm{diag}(1,z)$, and its round trip follows from two-point inversion. |
+| [`Fourier.PrimeCyclic.inversion`](src/Fourier/PrimeCyclic.agda) | Cyclic inversion over a prime field $\mathbb{Z}_p$, from agda-number-theory's `Prime.Field`. |
+
+The transforms are executable functions on vectors; the schedules of ML-KEM (7 layers, quadratic leaves) and ML-DSA (8 layers) are instances in agda-ml-kem and agda-ml-dsa. Ported from the ML-KEM and ML-DSA development, where these modules were `Shared.*`.
+
 ## References
 
 ### Mathematical literature
