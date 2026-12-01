@@ -1,7 +1,6 @@
 {-# OPTIONS --safe --without-K #-}
 -- Second-order Hermite factorization for the power filter.
--- Ported from Quest 30, Spectral/Hermite.agda; the curvature is a
--- division-free second divided difference of X^(suc n) at z,z,x.
+-- The curvature is a division-free second divided difference of X^(suc n) at z,z,x.
 open import Algebra.Bundles using (CommutativeRing)
 open import Level using (0ℓ)
 module Fourier.Hermite (R : CommutativeRing 0ℓ 0ℓ) where
@@ -12,12 +11,8 @@ import Algebra.Properties.Ring ring as Ring
 import Algebra.Properties.CommutativeSemigroup +-commutativeSemigroup as A
 import Algebra.Properties.CommutativeSemigroup *-commutativeSemigroup as M
 import Algebra.Solver.Ring.NaturalCoefficients.Default commutativeSemiring as S
-import Algebra.Properties.Monoid.Mult *-monoid as Power
 open S using (solve; _:=_; _:+_; _:*_)
-
-infixr 8 _^_
-_^_ : Carrier → ℕ → Carrier
-x ^ n = n Power.× x
+open import Algebra.FinitePowerOrder *-monoid using (_^_)
 
 nat : ℕ → Carrier
 nat zero = 0#

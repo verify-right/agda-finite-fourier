@@ -164,7 +164,7 @@ See: [Nicholson]; Agda stdlib: `Algebra.Construct.Pointwise`, `Algebra.Morphism.
 
 ## Hermite spectral repair
 
-[Hermite.agda](src/Fourier/Hermite.agda) proves a division-free second-order factorization for the power filter over any commutative ring. Given `u * nat n ≈ 1#` and `z ^ n ≈ 1#`, the discrepancy factors as `(x - z)` on both sides. The coefficient is computed by the recursive second divided difference `curvature`; no polynomial division or field structure is required. This is a port of the constructive result in Quest 30, `Spectral/Hermite.agda`.
+[Hermite.agda](src/Fourier/Hermite.agda) proves a division-free second-order factorization for the power filter over any commutative ring. Given `u * nat n ≈ 1#` and `z ^ n ≈ 1#`, the discrepancy factors as `(x - z)` on both sides. The coefficient is computed by the recursive second divided difference `curvature`; no polynomial division or field structure is required.
 
 The exact signature is:
 
@@ -186,7 +186,93 @@ recover-correct : ∀ {n} (nodes : Vec Carrier n) (gaps : N.Units nodes) x h →
 
 `recover` pairs the checks with the coefficients of the Newton interpolant of the delta function at node `i`. `pair-checks` shows that this pairing evaluates the interpolant at every node, so `at-nodes` and `select` finish the proof. No determinant is computed. [VandermondeExamples.agda](src/Fourier/VandermondeExamples.agda) recovers three amplitudes modulo 17.
 
-Ported from Quest 30, `Spectral/Vandermonde.agda`. [OpenAI PrimeRepairVandermonde.lean] proves the corresponding left inverse, `repairCheck_leftInverse`, through a Vandermonde minor.
+## Spectral repair
+
+Constructive core of the spectral repair theorem: a predictor that is correct at most rows of each frequency, together with two blocks of power-sum checks, computes a transform exactly on every row. [Tutorial](docs/017_spectral-repair.md)
+
+### Binary sign prediction
+
+[Prediction.agda](src/Fourier/Repair/Prediction.agda), [Binary.agda](src/Fourier/Repair/Binary.agda)
+
+| Agda theorem | Meaning |
+|---|---|
+| `predict-window : ∀ {m} (bs : Vec Bool m) u d k t → Offset u (count bs) k → k ≤ d → eval (polynomial m d t (shift-start u)) (map bit bs) ≈ k Power.× (1# + t)` | A squarefree polynomial of degree at most `d` evaluates to $(1+t)^k$ on inputs of weight `lo + k`, for $0\le k\le d$. The lower endpoint is a signed integer. |
+| `predict-correct : ∀ {m} (β k : Vec Bool m) lo d offset → Offset lo (count (zipWith _xor_ β k)) offset → offset ≤ d → predict β k lo d ≈ phase k` | On a row shifted by `β`, the predictor gives the product of the original signs inside the window. |
+
+The coefficients are binomial coefficients of $(1+T)^{c-\mathrm{lo}}$, computed by Pascal recurrences, so they stay integral even when $d!$ vanishes in the ring.
+
+### Repair at one frequency
+
+[Checks.agda](src/Fourier/Repair/Checks.agda), [Local.agda](src/Fourier/Repair/Local.agda), [OrderFour.agda](src/Fourier/Repair/OrderFour.agda)
+
+| Agda theorem | Meaning |
+|---|---|
+| `Checks.Table.lift-at : ∀ v k → lift xs (coefficients v) (embed q k) ≈ v k` | Interpolate prescribed values on the selected rows, pad the coefficients and evaluate: the values come back. |
+| `Local.At.With.correct : Off rows (λ i → p i ≈ z) → u * nat order ≈ 1# → z ^ order ≈ 1# → ∀ x hp hx → (∀ h → hp h ≈ check nodes (λ i → p i * x i) (F.toℕ h)) → (∀ h → hx h ≈ check nodes x (F.toℕ h)) → ∀ i → let y = p i; v = lift nodes (first hp hx) i in (filter order u y * x i - y * v) + z * v ≈ z * x i` | Two check blocks cancel the prediction error at every row. Each row may carry an independent input. |
+| `OrderFour.example₄ : demo₄ E.≡ (12 ∷ 3 ∷ 8 ∷ [])` | Repair at a fourth root of unity modulo 17 with two exceptional rows, computed by evaluation. |
+
+The proof combines `recover-correct` (Vandermonde recovery) with `factor` (Hermite factorization). No inverse of $p_i - z$ is used.
+
+### Linearity of the check table
+
+[TableLinearity.agda](src/Fourier/Repair/TableLinearity.agda)
+
+```agda
+-- in Combination.At
+first-mix : ∀ h k h′ k′ i →
+  lookup (first (λ j → mix (h j) (h′ j)) (λ j → mix (k j) (k′ j))) i ≈
+  mix (lookup (first h k) i) (lookup (first h′ k′) i)
+```
+
+On arbitrary check blocks, the first output of the table preserves `mix a b = a + c * b` in both inputs at once. The proof uses uniqueness of Newton interpolation (`recover`).
+
+### Full-rate repair in ordinary coordinates
+
+[Program.agda](src/Fourier/Repair/Program.agda)
+
+```agda
+-- in Coordinates.Repair.Run.Proof
+exact : ∀ j i → output j i ≈ from (λ ν → z ν * to (X j) ν) i
+```
+
+Given a linear equivalence `to`/`from` (the Fourier basis), a predictor `P` acting diagonally with multipliers `p ν j`, targets `z ν` with `z ν ^ order ≈ 1#`, `u * nat order ≈ 1#`, and agreement of `p` with `z` off the selected rows at each frequency, the program computes multiplication by `z` at every frequency on every row. The batch may be empty and the selections may be smaller than the table budget.
+
+### Exact binary query product
+
+[BinaryRepair.agda](src/Fourier/Repair/BinaryRepair.agda), [Windows.agda](src/Fourier/Repair/Windows.agda), [TwoPoint.agda](src/Fourier/Repair/TwoPoint.agda), [Example.agda](src/Fourier/Repair/Example.agda)
+
+| Agda theorem | Meaning |
+|---|---|
+| `BinaryRepair.Product.With.correct : (∀ j x ν → to (lookup qs j x) ν ≈ sign (lookup ks j ν) * to x ν) → ∀ X i a → apply-all X i a ≈ sequence qs (X i) a` | If each query acts by a known sign at each frequency, the repaired output on every independent row is the composition of the queries. |
+| `Windows.Automatic.window : Newton.Units nodes → ∀ ν → Product.Window ν` | Compute the exceptional rows at each frequency from the bit labels; the budget is the largest count over all frequencies. |
+| `Example.exact-swap : ∀ X i a → Repair.apply-all X i a ≈ swap (X i) a` | For every four-row input modulo 17, repair implements the cyclic shift on each row. |
+
+Parameters: a linear equivalence (the common basis), an inverse of 2, row nodes and shifts, a signed window start and degree bound, the query operators and their spectral bit labels. A window at each frequency supplies the selected rows, unit differences of their nodes, a size bound, and evidence that the other rows lie inside the window.
+
+### Cyclic NTT and convolution
+
+[CyclicShift.agda](src/Fourier/Repair/CyclicShift.agda)
+
+```agda
+-- in Root.With.Repair, for the cyclic group of order p = suc m
+repair-shift : ∀ X j i → Run.output X j i ≈ shift (X j) i
+```
+
+For a cyclic NTT with root `q` of period `p`, `shift` is convolution with the impulse at `t`. Its multiplier at frequency `ν` is $z_\nu=q^{\nu t}$ (`shift-law`, from `convolution-hom`), and $z_\nu^{\,p}=1$ (`root-law`). A predictor that is diagonal in the NTT basis and agrees with $z$ off the selected rows therefore repairs to the cyclic shift. Requires the hypotheses of `Root.cyclic-inversion` and an inverse of $p$.
+
+### Lean–Agda comparison
+
+Lean names use the namespace `OAI.LinearAlgebra.FiniteFourier`; Agda’s `≈` is the ring's setoid equality.
+
+| Agda result | Lean result | Relationship |
+|---|---|---|
+| `Fourier.Hermite.factor` | [`hermiteFilter_factor`](https://github.com/openai/math/blob/92b516ef8e2abf66c3db7aa31438d3010bc7956f/lean/OAI/LinearAlgebra/FiniteFourier/PrimeRepair.lean) | Both use the same filter over a commutative ring. Lean proves `(X - C z)²` divides the discrepancy. Agda computes the quotient and proves the identity at each `x`. |
+| `Fourier.Vandermonde.recover-correct` | [`repairCheck_leftInverse`](https://github.com/openai/math/blob/92b516ef8e2abf66c3db7aa31438d3010bc7956f/lean/OAI/LinearAlgebra/FiniteFourier/PrimeRepairVandermonde.lean) | Lean constructs a left inverse for `j ≤ s` selected columns using a Vandermonde minor. Agda recovers `n` amplitudes from `n` checks by Newton interpolation. Both require unit node differences. |
+| `Local.At.With.correct` | [`exists_hermiteRepairTable`](https://github.com/openai/math/blob/92b516ef8e2abf66c3db7aa31438d3010bc7956f/lean/OAI/LinearAlgebra/FiniteFourier/PrimeRepair.lean) | Agda specializes Lean’s repair identity to power-sum checks. Lean assumes a left inverse; Agda computes recovery and interpolation coefficients from unit differences on the selected nodes. |
+| `Coordinates.Repair.Run.Proof.exact` | [`exists_correct_hermiteRepairProgram`](https://github.com/openai/math/blob/92b516ef8e2abf66c3db7aa31438d3010bc7956f/lean/OAI/LinearAlgebra/FiniteFourier/PrimeRepairProgram.lean) | Agda generalizes the node assumption: differences need units only within each selected set. It specializes the coordinate space to finite vectors and takes the selections as input. Lean allows any module linearly equivalent to a function space and requires unit differences between all nodes. |
+| `BinaryRepair.Product.With.correct` | [`exists_correct_queryPencilRepair`](https://github.com/openai/math/blob/92b516ef8e2abf66c3db7aa31438d3010bc7956f/lean/OAI/LinearAlgebra/FiniteFourier/PrimeFullRepair.lean) | Agda specializes query spectra to binary signs but generalizes the coefficient field to a commutative ring with invertible 2. It takes windows as input. Lean constructs query-pencil stages under primitive-root and size assumptions. |
+
+The [tutorial](docs/017_spectral-repair.md) derives `predict-window` from Pascal recurrences and the binomial identity. The modulo 17 examples compute the repaired outputs by evaluation.
 
 ## Character completeness
 

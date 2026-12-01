@@ -1,7 +1,6 @@
 {-# OPTIONS --safe --without-K #-}
 -- Recovery of amplitudes at known nodes from power-sum checks.
--- Ported from Quest 30, Spectral/Vandermonde.agda; interpolation is
--- Newton's method from agda-polynomial-algebra.
+-- Interpolation uses Newton's method from agda-polynomial-algebra.
 open import Algebra.Bundles using (CommutativeRing)
 open import Level using (0ℓ)
 module Fourier.Vandermonde (R : CommutativeRing 0ℓ 0ℓ) where
