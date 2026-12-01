@@ -312,6 +312,8 @@ a proof that the character agrees with that row.
 
 See: [Conrad], [Good], [OpenAI ChineseRemainder.lean]: `Grove.gale_tide`, `Grove.graft_ford`.
 
+[AlgebraExamples.agda](src/Fourier/AlgebraExamples.agda): over $\mathbb F_{17}$, `all-square` builds the complete character table of $C_2\times C_2$ from `enum2`, and `square-spectrum` computes its transform of $2x+y$.
+
 The product factorization does not require coprimality.
 The Good–Thomas FFT additionally requires a CRT reindexing
 between cyclic and product coordinates.
@@ -329,6 +331,8 @@ factors uniquely through that quotient.
 | `all-trivial`, `distinct-pulls` | Complete, distinct enumeration of characters trivial on the kernel. |
 | `average` | Character average gives the kernel indicator. |
 | `scaled-coset` | Character sum detects membership in a coset. |
+
+[ParityFilter.agda](src/Fourier/ParityFilter.agda): for $C_4\to C_2$ over $\mathbb F_{17}$, `computed` evaluates the normalized sum of the two pulled-back characters to $(1,0,1,0)$, the indicator of the kernel.
 
 Constructive counterpart of [OpenAI RayOrthogonality.lean],
 `sum_characters_unit` and `average_characters`,
