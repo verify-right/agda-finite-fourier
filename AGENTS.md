@@ -27,3 +27,4 @@
 27. Separate syntax from semantics. Support multiple interpretations of the same mathematical structure and prove their correspondence.
 28. Prefer orthogonal primitives. Each primitive should contribute expressive power not already available through composition.
 29. Preserve abstraction boundaries. Prove results against interfaces and laws, independently of representations.
+30. Cite original mathematical sources and corresponding formalized theorems using stable links and exact names, rather than temporary development artifacts or internal research identifiers.

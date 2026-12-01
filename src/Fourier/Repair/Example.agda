@@ -1,5 +1,4 @@
 {-# OPTIONS --safe --without-K #-}
--- Ported from Quest 30, Spectral/Example.agda.
 module Fourier.Repair.Example where
 
 open import Data.Nat.Base using (ℕ; z≤n; s≤s)

@@ -1,6 +1,6 @@
 # Spectral repair
 
-Ported from the Quest 30 tutorial. Modules are in [src/Fourier/Repair](../src/Fourier/Repair).
+The modules are in [src/Fourier/Repair](../src/Fourier/Repair).
 
 ## 1. Predict a sign from a short interval
 
@@ -54,7 +54,7 @@ For the cyclic transform of length $p$ with root $q$, translation by $t$ is conv
 
 ## References
 
-* The constructive Quest 30 development, from which these modules are ported.
 * [OpenAI/math, finite Fourier repair](https://github.com/openai/math/tree/92b516ef8e2abf66c3db7aa31438d3010bc7956f/lean/OAI/LinearAlgebra/FiniteFourier): `hermiteFilter_factor`, `repairCheck_leftInverse`, `exists_correct_hermiteRepairProgram`, `exists_correct_queryPencilRepair`.
+See the [Lean–Agda comparison](../README.md#leanagda-comparison).
 
 The concentration bounds and the asymptotic circuit theorem of the Lean development are not formalized here.

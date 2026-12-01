@@ -1,5 +1,4 @@
 {-# OPTIONS --safe --without-K #-}
--- Ported from Quest 30, Spectral/CyclicShift.agda.
 open import Algebra.Bundles using (CommutativeRing)
 open import Level using (0ℓ)
 open import Data.Nat.Base as N using (ℕ; suc)

@@ -1,5 +1,4 @@
 {-# OPTIONS --safe --without-K #-}
--- Ported from Quest 30, Spectral/OrderFour.agda.
 module Fourier.Repair.OrderFour where
 
 open import Data.Nat.Base using (ℕ; z≤n; s≤s)

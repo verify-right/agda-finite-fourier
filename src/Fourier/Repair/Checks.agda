@@ -1,5 +1,4 @@
 {-# OPTIONS --safe --without-K #-}
--- Ported from Quest 30, Spectral/Checks.agda.
 open import Algebra.Bundles using (CommutativeRing)
 open import Level using (0ℓ)
 module Fourier.Repair.Checks (R : CommutativeRing 0ℓ 0ℓ) where

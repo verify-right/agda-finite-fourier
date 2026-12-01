@@ -1,5 +1,4 @@
 {-# OPTIONS --safe --cubical-compatible -WnoUnsupportedIndexedMatch #-}
--- Ported from Quest 30, Spectral/Prediction.agda.
 open import Algebra.Bundles using (CommutativeRing)
 open import Level using (0ℓ)
 module Fourier.Repair.Prediction (R : CommutativeRing 0ℓ 0ℓ) where

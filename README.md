@@ -164,7 +164,7 @@ See: [Nicholson]; Agda stdlib: `Algebra.Construct.Pointwise`, `Algebra.Morphism.
 
 ## Hermite spectral repair
 
-[Hermite.agda](src/Fourier/Hermite.agda) proves a division-free second-order factorization for the power filter over any commutative ring. Given `u * nat n ≈ 1#` and `z ^ n ≈ 1#`, the discrepancy factors as `(x - z)` on both sides. The coefficient is computed by the recursive second divided difference `curvature`; no polynomial division or field structure is required. This is a port of the constructive result in Quest 30, `Spectral/Hermite.agda`.
+[Hermite.agda](src/Fourier/Hermite.agda) proves a division-free second-order factorization for the power filter over any commutative ring. Given `u * nat n ≈ 1#` and `z ^ n ≈ 1#`, the discrepancy factors as `(x - z)` on both sides. The coefficient is computed by the recursive second divided difference `curvature`; no polynomial division or field structure is required.
 
 The exact signature is:
 
@@ -186,11 +186,11 @@ recover-correct : ∀ {n} (nodes : Vec Carrier n) (gaps : N.Units nodes) x h →
 
 `recover` pairs the checks with the coefficients of the Newton interpolant of the delta function at node `i`. `pair-checks` shows that this pairing evaluates the interpolant at every node, so `at-nodes` and `select` finish the proof. No determinant is computed. [VandermondeExamples.agda](src/Fourier/VandermondeExamples.agda) recovers three amplitudes modulo 17.
 
-Ported from Quest 30, `Spectral/Vandermonde.agda`. [OpenAI PrimeRepairVandermonde.lean] proves the corresponding left inverse, `repairCheck_leftInverse`, through a Vandermonde minor.
+The relationship to Lean’s `repairCheck_leftInverse` is summarized in the comparison below.
 
 ## Spectral repair
 
-Constructive core of the spectral repair theorem: a predictor that is correct at most rows of each frequency, together with two blocks of power-sum checks, computes a transform exactly on every row. Ported from Quest 30 `Spectral/*`. [Tutorial](docs/017_spectral-repair.md)
+Constructive core of the spectral repair theorem: a predictor that is correct at most rows of each frequency, together with two blocks of power-sum checks, computes a transform exactly on every row. [Tutorial](docs/017_spectral-repair.md)
 
 ### Binary sign prediction
 
@@ -261,6 +261,20 @@ repair-shift : ∀ X j i → Run.output X j i ≈ shift (X j) i
 ```
 
 For a cyclic NTT with root `q` of period `p`, `shift` is convolution with the impulse at `t`. Its multiplier at frequency `ν` is $z_\nu=q^{\nu t}$ (`shift-law`, from `convolution-hom`), and $z_\nu^{\,p}=1$ (`root-law`). A predictor that is diagonal in the NTT basis and agrees with $z$ off the selected rows therefore repairs to the cyclic shift. Requires the hypotheses of `Root.cyclic-inversion` and an inverse of $p$.
+
+### Lean–Agda comparison
+
+The Lean statements below are in the namespace `OAI.LinearAlgebra.FiniteFourier`. The Agda signatures above are unchanged; `≈` is the ring’s setoid equality.
+
+| Agda result | Lean result | Relationship |
+|---|---|---|
+| `Fourier.Hermite.factor` | [`hermiteFilter_factor`](https://github.com/openai/math/blob/92b516ef8e2abf66c3db7aa31438d3010bc7956f/lean/OAI/LinearAlgebra/FiniteFourier/PrimeRepair.lean) | Same filter and ring assumptions. Lean proves existence of a polynomial factor of the squared linear term; Agda computes a quotient and proves the evaluated identity for each `x`. |
+| `Fourier.Vandermonde.recover-correct` | [`repairCheck_leftInverse`](https://github.com/openai/math/blob/92b516ef8e2abf66c3db7aa31438d3010bc7956f/lean/OAI/LinearAlgebra/FiniteFourier/PrimeRepairVandermonde.lean) | Related left-inverse results. Lean allows `j ≤ s` selected columns of a larger check matrix and proves existence via a Vandermonde minor; Agda explicitly recovers `n` amplitudes from `n` checks using unit differences and Newton interpolation. |
+| `Local.At.With.correct` | [`exists_hermiteRepairTable`](https://github.com/openai/math/blob/92b516ef8e2abf66c3db7aa31438d3010bc7956f/lean/OAI/LinearAlgebra/FiniteFourier/PrimeRepair.lean) | Same one-frequency repair identity. Lean assumes a left inverse for a general check matrix and proves a linear table exists; Agda specializes the check matrix to power sums and constructs coefficients from unit differences on the selected nodes. Neither statement is a generalization of the other as stated. |
+| `Coordinates.Repair.Run.Proof.exact` | [`exists_correct_hermiteRepairProgram`](https://github.com/openai/math/blob/92b516ef8e2abf66c3db7aa31438d3010bc7956f/lean/OAI/LinearAlgebra/FiniteFourier/PrimeRepairProgram.lean) | Same ordinary-coordinate repair goal. Lean uses a module linearly equivalent to an arbitrary function space and globally unit-separated nodes; Agda generalizes the node assumption to unit differences only within each selected set, while specializing the coordinate space to finite vectors and requiring the selections explicitly; the statements are therefore incomparable as a whole. |
+| `BinaryRepair.Product.With.correct` | [`exists_correct_queryPencilRepair`](https://github.com/openai/math/blob/92b516ef8e2abf66c3db7aa31438d3010bc7956f/lean/OAI/LinearAlgebra/FiniteFourier/PrimeFullRepair.lean) | Related query-product results, not identical statements: Agda handles binary signs and supplied windows over a commutative ring; Lean constructs query-pencil stages over a field with primitive-root and size hypotheses. |
+
+`predict-window` is proved directly by Pascal recurrences and the binomial identity, as explained in the [tutorial](docs/017_spectral-repair.md); no exact Lean counterpart is asserted here. The concrete modulo 17 examples are checked by evaluation.
 
 ## Character completeness
 
