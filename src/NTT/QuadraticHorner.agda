@@ -15,7 +15,7 @@ open import Data.Product using (_,_; proj₁; proj₂)
 open import NTT.QuadraticPair using (pair)
 import Data.Vec.Base as V
 import NTT.QuadraticRing R _≈?_ w as Q
-import NTT.DensePolynomial Q.commutativeRingQ as P
+import Polynomial.Dense Q.commutativeRingQ as P
 import Algebra.Solver.Ring.NaturalCoefficients.Default as Solver
 module S = Solver commutativeSemiring
 open S using (solve; _:=_; _:+_; _:*_; con)

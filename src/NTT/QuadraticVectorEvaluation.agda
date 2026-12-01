@@ -15,7 +15,7 @@ open import Data.Product using (_,_)
 import Data.Vec.Base as V
 import NTT.QuadraticRing R _≈?_ w as Q
 module QR = CommutativeRing Q.commutativeRingQ
-import NTT.DensePolynomial Q.commutativeRingQ as P
+import Polynomial.Dense Q.commutativeRingQ as P
 import NTT.QuadraticHorner R _≈?_ w nf nf-correct as H
 import Polynomial.Negacyclic Q.commutativeRingQ (λ x → x) (λ x → QR.refl) as VT
 

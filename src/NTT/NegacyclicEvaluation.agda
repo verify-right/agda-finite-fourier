@@ -5,7 +5,7 @@ open import Level using (0ℓ)
 module NTT.NegacyclicEvaluation (R : CommutativeRing 0ℓ 0ℓ) where
 open CommutativeRing R
 open import Agda.Builtin.Nat using (Nat; zero; suc)
-import NTT.DensePolynomialLaws R as P
+import Polynomial.DenseLaws R as P
 import Order.Period *-monoid as Pow
 import NTT.PolynomialQuotientEval R as Quot
 

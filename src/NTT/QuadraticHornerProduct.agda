@@ -15,7 +15,7 @@ open import Agda.Builtin.Nat using (Nat) renaming (_*_ to _*ℕ_)
 open import Data.Product using (_,_; proj₁; proj₂)
 import Data.Vec.Base as V
 import NTT.QuadraticRing R _≈?_ w as Q
-import NTT.DensePolynomialLaws Q.commutativeRingQ as P
+import Polynomial.DenseLaws Q.commutativeRingQ as P
 import NTT.QuadraticHorner R _≈?_ w nf nf-correct as H
 
 product-eval : ∀ {m n} (xs : V.Vec Carrier (m *ℕ 2)) (ys : V.Vec Carrier (n *ℕ 2)) →

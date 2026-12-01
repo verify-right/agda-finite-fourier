@@ -4,7 +4,7 @@ open import Algebra.Bundles using (CommutativeRing)
 open import Level using (0ℓ)
 module NTT.PolynomialQuotientEval (R : CommutativeRing 0ℓ 0ℓ) where
 open CommutativeRing R
-import NTT.DensePolynomialLaws R as P
+import Polynomial.DenseLaws R as P
 
 eval-modulus-multiple : ∀ {m n} (modulus : P.Poly m) (q : P.Poly n) (x : Carrier) →
   P.eval modulus x ≈ 0# → P.eval (P.mulP modulus q) x ≈ 0#

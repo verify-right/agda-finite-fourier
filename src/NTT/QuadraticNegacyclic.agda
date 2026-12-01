@@ -15,7 +15,7 @@ module QR = CommutativeRing Q.commutativeRingQ
 import Order.Period *-monoid as BasePow
 import Order.Period QR.*-monoid as PairPow
 import NTT.QuadraticPower R _≈?_ w as QPower
-import NTT.DensePolynomialLaws Q.commutativeRingQ as Poly
+import Polynomial.DenseLaws Q.commutativeRingQ as Poly
 import NTT.NegacyclicEvaluation Q.commutativeRingQ as Neg
 import Algebra.Properties.Group +-group as Group
 
