@@ -11,7 +11,7 @@ open import Data.Vec.Base using (Vec; []; _∷_; map; zipWith; lookup)
 open import Data.Fin.Base as F using (Fin)
 open import Fourier.Repair.Prediction R
 open import Fourier.Duality R using (Signal; LinearEquivalence; module LinearEquivalence; module Linear)
-open import Algebra.FinitePowerOrder *-monoid using (_^_)
+open import Order.Period *-monoid using (_^_)
 import Algebra.Properties.Monoid.Mult *-monoid as Power
 import Algebra.Properties.Ring ring as Ring
 import Algebra.Properties.CommutativeSemigroup *-commutativeSemigroup as M

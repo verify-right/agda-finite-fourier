@@ -10,7 +10,7 @@ open import Data.Vec.Base as V using (Vec; []; _∷_; lookup; padRight)
 open import Algebra.FiniteSums R using (sum; sum-cong; sum-zero; sum-add; sum-mulˡ)
 open import Fourier.Vandermonde R
 import Polynomial.Newton R as N
-open import Algebra.FinitePowerOrder *-monoid using (_^_)
+open import Order.Period *-monoid using (_^_)
 open import Fourier.Hermite R using (restore; remove)
 import Algebra.Properties.CommutativeSemigroup *-commutativeSemigroup as M
 import Algebra.Properties.CommutativeSemigroup +-commutativeSemigroup as A

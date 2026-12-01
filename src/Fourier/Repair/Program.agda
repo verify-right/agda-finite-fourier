@@ -11,7 +11,7 @@ import Fourier.Repair.Local R as Local
 import Polynomial.Newton R as N
 open import Fourier.Duality R using (LinearEquivalence; Signal; module LinearEquivalence; module Linear)
 open import Algebra.FiniteSums R using (sum; sum-cong)
-open import Algebra.FinitePowerOrder *-monoid using (_^_)
+open import Order.Period *-monoid using (_^_)
 open import Data.Fin.Base as F using (Fin)
 open import Data.Nat.Base using (ℕ; zero; suc)
 open import Data.Vec.Base using (Vec; []; _∷_; lookup; map)

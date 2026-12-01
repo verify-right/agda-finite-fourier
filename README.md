@@ -4,7 +4,7 @@ Constructive proofs of finite Fourier identities. Uses commutative rings from Ag
 
 The goal: develop reusable mathematics for number-theoretic transforms, cryptography and error-correcting codes.
 
-Depends on the Agda standard library 2.4.1 and agda-polynomial-algebra; register both in `~/.agda/libraries`. CI uses agda-polynomial-algebra at revision `51becae`, pinned in [agda.yml](.github/workflows/agda.yml).
+Depends on the Agda standard library 2.4.1, agda-polynomial-algebra and agda-number-theory (modular arithmetic and multiplicative orders); register them in `~/.agda/libraries`. CI pins both libraries in [agda.yml](.github/workflows/agda.yml).
 
 ## Results
 

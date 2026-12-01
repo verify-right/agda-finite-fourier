@@ -11,7 +11,7 @@ open import Fourier.Separation R
 open import Fourier.Characters R
 open import Fourier.Duality R
 open import Fourier.Inversion R
-import Algebra.FinitePowerOrder *-monoid as O
+import Order.Period *-monoid as O
 import Fourier.Complete R as C
 open import Relation.Nullary.Decidable using (Dec)
 open import Relation.Nullary.Negation using (¬_)

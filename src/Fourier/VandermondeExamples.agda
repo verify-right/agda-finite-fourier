@@ -8,7 +8,7 @@ open import Data.Fin.Base as F using (Fin; zero; suc)
 open import Data.Product.Base using (_,_)
 open import Data.Unit.Polymorphic.Base using (tt)
 open import Relation.Binary.PropositionalEquality using (_≡_; refl)
-import Algebra.ModuloRing 15 as F₁₇
+import Modular.Ring 15 as F₁₇
 import Fourier.Vandermonde F₁₇.commutativeRing as V
 import Polynomial.Newton F₁₇.commutativeRing as N
 

@@ -20,7 +20,7 @@ open import Fourier.Hermite R using (nat)
 open import Fourier.Repair.Checks R using (Off)
 import Fourier.Repair.Local R as L
 import Fourier.Repair.Program R as P
-import Algebra.FinitePowerOrder *-monoid as O
+import Order.Period *-monoid as O
 import Algebra.Properties.Monoid.Mult *-monoid as Pow
 
 private

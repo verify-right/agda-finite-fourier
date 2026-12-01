@@ -12,7 +12,7 @@ import Algebra.Properties.CommutativeSemigroup +-commutativeSemigroup as A
 import Algebra.Properties.CommutativeSemigroup *-commutativeSemigroup as M
 import Algebra.Solver.Ring.NaturalCoefficients.Default commutativeSemiring as S
 open S using (solve; _:=_; _:+_; _:*_)
-open import Algebra.FinitePowerOrder *-monoid using (_^_)
+open import Order.Period *-monoid using (_^_)
 
 nat : ℕ → Carrier
 nat zero = 0#

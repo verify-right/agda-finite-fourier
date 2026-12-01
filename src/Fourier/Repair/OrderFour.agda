@@ -8,7 +8,7 @@ open import Data.Product.Base using (_,_)
 open import Data.Unit.Base using (tt)
 open import Level using (lift)
 import Relation.Binary.PropositionalEquality as E
-import Algebra.ModuloRing 15 as F₁₇
+import Modular.Ring 15 as F₁₇
 open import Algebra.Bundles using (module CommutativeRing)
 private R = F₁₇.commutativeRing
 open CommutativeRing R using (_*_; _+_; _-_)

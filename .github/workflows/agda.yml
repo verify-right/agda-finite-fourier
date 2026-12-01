@@ -25,7 +25,16 @@ jobs:
           ref: 51becae445d8b88d54000543aceff105b5469464
           path: _deps/agda-polynomial-algebra
 
-      - run: echo "$GITHUB_WORKSPACE/_deps/agda-polynomial-algebra/agda-polynomial-algebra.agda-lib" >> "${{ steps.agda.outputs.agda-dir }}/libraries"
+      - uses: actions/checkout@v5
+        with:
+          repository: verify-right/agda-number-theory
+          ref: 3adf6272146f6f68f26876116d3d721624bf8199
+          path: _deps/agda-number-theory
+
+      - run: |
+          for lib in agda-polynomial-algebra agda-number-theory; do
+            echo "$GITHUB_WORKSPACE/_deps/$lib/$lib.agda-lib" >> "${{ steps.agda.outputs.agda-dir }}/libraries"
+          done
 
       - uses: actions/cache@v4
         with:

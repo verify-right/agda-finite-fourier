@@ -15,7 +15,7 @@ open import Fourier.Hermite R
 open import Fourier.Repair.Checks R
 open import Fourier.Vandermonde R using (check)
 import Polynomial.Newton R as N
-open import Algebra.FinitePowerOrder *-monoid using (_^_)
+open import Order.Period *-monoid using (_^_)
 import Algebra.Properties.CommutativeSemigroup +-commutativeSemigroup as A
 import Algebra.Properties.CommutativeSemigroup *-commutativeSemigroup as M
 

@@ -10,7 +10,7 @@ open import Data.Nat.Base using (ℕ)
 open import Data.Vec.Base using (Vec; []; _∷_; lookup)
 open import Data.Fin.Base as F using (Fin)
 open import Algebra.FiniteSums R
-open import Algebra.FinitePowerOrder *-monoid using (_^_)
+open import Order.Period *-monoid using (_^_)
 import Polynomial.Newton R as N
 import Algebra.Properties.CommutativeSemigroup *-commutativeSemigroup as Mul
 

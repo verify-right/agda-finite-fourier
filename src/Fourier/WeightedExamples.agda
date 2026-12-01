@@ -7,7 +7,7 @@ import Data.Nat.Properties as NP
 open import Relation.Nullary.Decidable using (from-yes)
 open import Data.Vec.Base as V using (tabulate; []; _∷_)
 import Relation.Binary.PropositionalEquality as E
-import Algebra.ModuloRing 15 as R
+import Modular.Ring 15 as R
 import Fourier.CyclicGroup 3 as G
 import Fourier.CyclicGroup 1 as H
 import Fourier.Cyclic R.commutativeRing 3 as Cy
