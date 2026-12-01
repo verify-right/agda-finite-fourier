@@ -186,8 +186,6 @@ recover-correct : ∀ {n} (nodes : Vec Carrier n) (gaps : N.Units nodes) x h →
 
 `recover` pairs the checks with the coefficients of the Newton interpolant of the delta function at node `i`. `pair-checks` shows that this pairing evaluates the interpolant at every node, so `at-nodes` and `select` finish the proof. No determinant is computed. [VandermondeExamples.agda](src/Fourier/VandermondeExamples.agda) recovers three amplitudes modulo 17.
 
-The relationship to Lean’s `repairCheck_leftInverse` is summarized in the comparison below.
-
 ## Spectral repair
 
 Constructive core of the spectral repair theorem: a predictor that is correct at most rows of each frequency, together with two blocks of power-sum checks, computes a transform exactly on every row. [Tutorial](docs/017_spectral-repair.md)
@@ -264,17 +262,17 @@ For a cyclic NTT with root `q` of period `p`, `shift` is convolution with the im
 
 ### Lean–Agda comparison
 
-The Lean statements below are in the namespace `OAI.LinearAlgebra.FiniteFourier`. The Agda signatures above are unchanged; `≈` is the ring’s setoid equality.
+Lean names use the namespace `OAI.LinearAlgebra.FiniteFourier`; Agda’s `≈` is the ring's setoid equality.
 
 | Agda result | Lean result | Relationship |
 |---|---|---|
-| `Fourier.Hermite.factor` | [`hermiteFilter_factor`](https://github.com/openai/math/blob/92b516ef8e2abf66c3db7aa31438d3010bc7956f/lean/OAI/LinearAlgebra/FiniteFourier/PrimeRepair.lean) | Same filter and ring assumptions. Lean proves existence of a polynomial factor of the squared linear term; Agda computes a quotient and proves the evaluated identity for each `x`. |
-| `Fourier.Vandermonde.recover-correct` | [`repairCheck_leftInverse`](https://github.com/openai/math/blob/92b516ef8e2abf66c3db7aa31438d3010bc7956f/lean/OAI/LinearAlgebra/FiniteFourier/PrimeRepairVandermonde.lean) | Related left-inverse results. Lean allows `j ≤ s` selected columns of a larger check matrix and proves existence via a Vandermonde minor; Agda explicitly recovers `n` amplitudes from `n` checks using unit differences and Newton interpolation. |
-| `Local.At.With.correct` | [`exists_hermiteRepairTable`](https://github.com/openai/math/blob/92b516ef8e2abf66c3db7aa31438d3010bc7956f/lean/OAI/LinearAlgebra/FiniteFourier/PrimeRepair.lean) | Same one-frequency repair identity. Lean assumes a left inverse for a general check matrix and proves a linear table exists; Agda specializes the check matrix to power sums and constructs coefficients from unit differences on the selected nodes. Neither statement is a generalization of the other as stated. |
-| `Coordinates.Repair.Run.Proof.exact` | [`exists_correct_hermiteRepairProgram`](https://github.com/openai/math/blob/92b516ef8e2abf66c3db7aa31438d3010bc7956f/lean/OAI/LinearAlgebra/FiniteFourier/PrimeRepairProgram.lean) | Same ordinary-coordinate repair goal. Lean uses a module linearly equivalent to an arbitrary function space and globally unit-separated nodes; Agda generalizes the node assumption to unit differences only within each selected set, while specializing the coordinate space to finite vectors and requiring the selections explicitly; the statements are therefore incomparable as a whole. |
-| `BinaryRepair.Product.With.correct` | [`exists_correct_queryPencilRepair`](https://github.com/openai/math/blob/92b516ef8e2abf66c3db7aa31438d3010bc7956f/lean/OAI/LinearAlgebra/FiniteFourier/PrimeFullRepair.lean) | Related query-product results, not identical statements: Agda handles binary signs and supplied windows over a commutative ring; Lean constructs query-pencil stages over a field with primitive-root and size hypotheses. |
+| `Fourier.Hermite.factor` | [`hermiteFilter_factor`](https://github.com/openai/math/blob/92b516ef8e2abf66c3db7aa31438d3010bc7956f/lean/OAI/LinearAlgebra/FiniteFourier/PrimeRepair.lean) | Both use the same filter over a commutative ring. Lean proves `(X - C z)²` divides the discrepancy. Agda computes the quotient and proves the identity at each `x`. |
+| `Fourier.Vandermonde.recover-correct` | [`repairCheck_leftInverse`](https://github.com/openai/math/blob/92b516ef8e2abf66c3db7aa31438d3010bc7956f/lean/OAI/LinearAlgebra/FiniteFourier/PrimeRepairVandermonde.lean) | Lean constructs a left inverse for `j ≤ s` selected columns using a Vandermonde minor. Agda recovers `n` amplitudes from `n` checks by Newton interpolation. Both require unit node differences. |
+| `Local.At.With.correct` | [`exists_hermiteRepairTable`](https://github.com/openai/math/blob/92b516ef8e2abf66c3db7aa31438d3010bc7956f/lean/OAI/LinearAlgebra/FiniteFourier/PrimeRepair.lean) | Agda specializes Lean’s repair identity to power-sum checks. Lean assumes a left inverse; Agda computes recovery and interpolation coefficients from unit differences on the selected nodes. |
+| `Coordinates.Repair.Run.Proof.exact` | [`exists_correct_hermiteRepairProgram`](https://github.com/openai/math/blob/92b516ef8e2abf66c3db7aa31438d3010bc7956f/lean/OAI/LinearAlgebra/FiniteFourier/PrimeRepairProgram.lean) | Agda generalizes the node assumption: differences need units only within each selected set. It specializes the coordinate space to finite vectors and takes the selections as input. Lean allows any module linearly equivalent to a function space and requires unit differences between all nodes. |
+| `BinaryRepair.Product.With.correct` | [`exists_correct_queryPencilRepair`](https://github.com/openai/math/blob/92b516ef8e2abf66c3db7aa31438d3010bc7956f/lean/OAI/LinearAlgebra/FiniteFourier/PrimeFullRepair.lean) | Agda specializes query spectra to binary signs but generalizes the coefficient field to a commutative ring with invertible 2. It takes windows as input. Lean constructs query-pencil stages under primitive-root and size assumptions. |
 
-`predict-window` is proved directly by Pascal recurrences and the binomial identity, as explained in the [tutorial](docs/017_spectral-repair.md); no exact Lean counterpart is asserted here. The concrete modulo 17 examples are checked by evaluation.
+The [tutorial](docs/017_spectral-repair.md) derives `predict-window` from Pascal recurrences and the binomial identity. The modulo 17 examples compute the repaired outputs by evaluation.
 
 ## Character completeness
 
