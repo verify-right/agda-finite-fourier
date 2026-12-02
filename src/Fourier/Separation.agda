@@ -4,6 +4,7 @@ open import Level using (0ℓ)
 module Fourier.Separation (R : CommutativeRing 0ℓ 0ℓ) where
 
 open CommutativeRing R
+import Algebra.Properties.Monoid *-monoid as MonoidP
 open import Data.Empty using (⊥)
 import Relation.Binary.PropositionalEquality
 open import Relation.Nullary.Negation using (¬_)
@@ -19,7 +20,7 @@ NonzeroRegular = ∀ d → ¬ (d ≈ 0#) → Regular d
 -- If ia is inverse to a, and ia b = 1, then a = b.
 recover : ∀ a ia b → ia * a ≈ 1# → ia * b ≈ 1# → a ≈ b
 recover a ia b ua ub = trans (sym (*-identityʳ a)) (trans (*-cong refl (sym ub))
-  (trans (sym (*-assoc a ia b)) (trans (*-cong (trans (*-comm a ia) ua) refl) (*-identityˡ b))))
+  (MonoidP.cancelˡ (trans (*-comm a ia) ua) b))
 
 module Domain {n} (H G : Group n) (B : Bicharacter H G) (reg : NonzeroRegular) where
   open Table H G B

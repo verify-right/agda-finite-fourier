@@ -9,6 +9,7 @@ module NTT.Radix2Inverse (R : CommutativeRing 0ℓ 0ℓ)
   (b : ℕ) (tw rev : ∀ {k} → Path k → CommutativeRing.Carrier R) where
 
 open CommutativeRing R
+import Algebra.Properties.Monoid *-monoid as MonoidP
 open import Data.Product.Base using (_×_; _,_; proj₁; proj₂)
 open import Data.Unit.Base using (⊤)
 import Data.Vec.Base as V
@@ -79,5 +80,5 @@ scaled-recover : ∀ {k} h f → InverseSchedule k h → f * scale h ≈ 1# →
   ∀ p → P._≈ᵖ_ (P.scale f (L.backward h t p)) (a p)
 scaled-recover h f inverse unit a t eq p i = trans (P.scale-at f (L.backward h t p) i)
   (trans (*-cong refl (recover h inverse a t eq p i))
-    (trans (sym (*-assoc f (scale h) c)) (trans (*-cong unit refl) (*-identityˡ c))))
+    (MonoidP.cancelˡ unit c))
   where c = V.lookup (a p) i

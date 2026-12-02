@@ -4,6 +4,7 @@ open import Level using (0ℓ)
 module Fourier.Inversion (R : CommutativeRing 0ℓ 0ℓ) where
 
 open CommutativeRing R
+import Algebra.Properties.Monoid *-monoid as MonoidP
 open import Data.Nat.Base using (ℕ)
 open import Data.Fin.Base using (Fin)
 open import Algebra.FiniteSums R
@@ -39,4 +40,4 @@ normalized-inversion : ∀ {n} {size inv : Carrier} {K L : Fin n → Fin n → C
   inv * transform L (transform K f) x ≈ f x
 normalized-inversion O unit f x =
   trans (*-cong refl (unnormalized-inversion O f x))
-    (trans (sym (*-assoc _ _ _)) (trans (*-cong unit refl) (*-identityˡ (f x))))
+    (MonoidP.cancelˡ unit (f x))

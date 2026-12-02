@@ -11,6 +11,7 @@ module NTT.Radix2Synthesis (R : CommutativeRing 0ℓ 0ℓ)
   (tw rev : ∀ {k} → Path k → CommutativeRing.Carrier R) where
 
 open CommutativeRing R
+import Algebra.Properties.Monoid *-monoid as MonoidP
 open import Data.Nat.Base using (ℕ; zero; suc) renaming (_+_ to _+ℕ_)
 open import Data.Product.Base using (_×_; _,_; proj₁; proj₂)
 import Data.Fin.Base as F
@@ -45,7 +46,7 @@ pair z w s a b u v inv ha hb = plus , minus
   zb = trans (*-cong refl (trans hb (*-cong refl
     (trans (law ((- w) * nf d)) (*-cong refl (law d))))))
     (trans (Times.x∙yz≈y∙xz z s ((- w) * d)) (*-cong refl
-      (trans (sym (*-assoc z (- w) d)) (trans (*-cong unit refl) (*-identityˡ d)))))
+      (MonoidP.cancelˡ unit d)))
   plus = trans (Local.plus-correct z a b) (trans (+-cong base zb)
     (trans (sym (distribˡ s (u + v) d)) (trans (*-cong refl
       (Butterfly.sum-cancel u v)) (Local.double-scale s u))))
