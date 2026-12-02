@@ -16,8 +16,7 @@ drop-append (x V.∷ xs) ys = drop-append xs ys
 
 map-append : ∀ {A B : Set} {m n} (f : A → B) (xs : V.Vec A m) (ys : V.Vec A n) →
   V.map f (xs V.++ ys) ≡ V.map f xs V.++ V.map f ys
-map-append f V.[] ys = refl
-map-append f (x V.∷ xs) ys = cong (f x V.∷_) (map-append f xs ys)
+map-append = Data.Vec.Properties.map-++
 
 concat-injective : ∀ {A : Set} {n k} (xs ys : V.Vec (V.Vec A k) n) →
   V.concat xs ≡ V.concat ys → xs ≡ ys
@@ -53,13 +52,11 @@ chunks-concat {n = n} {k} xs = sym (concat-injective xs (chunks n k (V.concat xs
 
 take-map : ∀ {A B : Set} (m : Nat) {n} (f : A → B) (xs : V.Vec A (m + n)) →
   V.take m (V.map f xs) ≡ V.map f (V.take m xs)
-take-map zero f xs = refl
-take-map (suc m) f (x V.∷ xs) rewrite take-map m f xs = refl
+take-map m f = Data.Vec.Properties.take-map f m
 
 drop-map : ∀ {A B : Set} (m : Nat) {n} (f : A → B) (xs : V.Vec A (m + n)) →
   V.drop m (V.map f xs) ≡ V.map f (V.drop m xs)
-drop-map zero f xs = refl
-drop-map (suc m) f (x V.∷ xs) = drop-map m f xs
+drop-map m f = Data.Vec.Properties.drop-map f m
 
 map-zip : ∀ {A B C D : Set} {n} (f : C → D) (g : A → B → C) (xs : V.Vec A n) (ys : V.Vec B n) →
   V.map f (V.zipWith g xs ys) ≡ V.zipWith (λ x y → f (g x y)) xs ys
@@ -68,8 +65,7 @@ map-zip f g (x V.∷ xs) (y V.∷ ys) = cong (f (g x y) V.∷_) (map-zip f g xs 
 
 map-concat : ∀ {A B : Set} {n k} (f : A → B) (xss : V.Vec (V.Vec A k) n) →
   V.map f (V.concat xss) ≡ V.concat (V.map (V.map f) xss)
-map-concat f V.[] = refl
-map-concat f (xs V.∷ xss) rewrite map-append f xs (V.concat xss) | map-concat f xss = refl
+map-concat = Data.Vec.Properties.map-concat
 
 chunks-map : ∀ {A B : Set} (n k : Nat) (f : A → B) (xs : V.Vec A (n * k)) →
   chunks n k (V.map f xs) ≡ V.map (V.map f) (chunks n k xs)

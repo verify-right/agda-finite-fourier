@@ -9,6 +9,7 @@ open import Data.Sum.Base using (inj₁; inj₂)
 import Data.Fin.Base as F
 import Data.Fin.Properties as FP
 import Data.Vec.Base as V
+import Data.Vec.Properties
 import Relation.Binary.PropositionalEquality as E
 open E using (_≡_; refl; cong; trans; sym)
 open import NTT.Radix2Index
@@ -39,13 +40,11 @@ offset (suc h) p i with F.splitAt (width 1 h) i in eq
 
 left-at : ∀ {A : Set} {m n} (a : V.Vec A m) (b : V.Vec A n) i →
   V.lookup (a V.++ b) (i F.↑ˡ n) ≡ V.lookup a i
-left-at (a V.∷ as) b F.zero = refl
-left-at (a V.∷ as) b (F.suc i) = left-at as b i
+left-at = Data.Vec.Properties.lookup-++ˡ
 
 right-at : ∀ {A : Set} {m n} (a : V.Vec A m) (b : V.Vec A n) i →
   V.lookup (a V.++ b) (m F.↑ʳ i) ≡ V.lookup b i
-right-at V.[] b i = refl
-right-at (a V.∷ as) b i = right-at as b i
+right-at = Data.Vec.Properties.lookup-++ʳ
 
 pack-at : ∀ {A k} h (t : Layout.State A 1 (end k h) 0) (p : Path k) i →
   V.lookup (Layout.pack A 1 h t p) i ≡ V.lookup (t (pathAt h p i)) F.zero
