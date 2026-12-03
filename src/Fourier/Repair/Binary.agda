@@ -17,6 +17,8 @@ import Algebra.Properties.Ring ring as Ring
 import Algebra.Properties.CommutativeSemigroup *-commutativeSemigroup as M
 import Algebra.Properties.AbelianGroup +-abelianGroup as G
 import Relation.Binary.PropositionalEquality as E
+import Fourier.Diagonal R as D
+open import Polynomial.Vector semiring using () renaming (eval to evalᵛ)
 
 sign : Bool → Carrier
 sign false = 1#
@@ -95,18 +97,23 @@ module Queries {n} (basis : LinearEquivalence n) (half : Carrier) (unit : half *
   open Linear to-linear using (adds; scales; respects)
   Op = Signal n → Signal n
 
+  -- The selector (1 - sign b·Q)/2 as the polynomial half - half·sign b·X at Q.
   variable-op : Bool → Op → Op
-  variable-op b Q x i = half * (x i + (- sign b) * Q x i)
+  variable-op b = D.apply (half ∷ half * (- sign b) ∷ [])
 
   private
     action : ∀ Q (k : Fin n → Bool) → (∀ x ν → to (Q x) ν ≈ sign (k ν) * to x ν) →
       ∀ b x ν → to (variable-op b Q x) ν ≈ bit (b xor k ν) * to x ν
-    action Q k diag b x ν = trans (scales half _ ν) (trans (*-cong refl
-      (trans (adds x _ ν) (trans (+-cong (sym (*-identityˡ v))
-        (trans (scales (- sign b) (Q x) ν) (trans (*-cong refl (diag x ν))
-          (trans (sym (*-assoc _ _ _)) (*-cong (sym (Ring.-‿distribˡ-* (sign b) (sign (k ν)))) refl)))))
-        (sym (distribʳ v _ _))))) (trans (sym (*-assoc half _ v)) (*-cong (indicator half unit b (k ν)) refl)))
-      where v = to x ν
+    action Q k diag b x ν =
+      trans (D.diagonal-eval to-linear diag p x ν) (*-cong (value (k ν)) refl)
+      where
+      p = half ∷ half * (- sign b) ∷ []
+      value : ∀ d → evalᵛ p (sign d) ≈ bit (b xor d)
+      value d = trans (+-cong refl (trans (*-cong refl (trans (+-cong refl (zeroʳ _)) (+-identityʳ _)))
+        (trans (M.x∙yz≈y∙xz (sign d) half _) (*-cong refl (trans (sym (Ring.-‿distribʳ-* _ _))
+          (-‿cong (*-comm _ _)))))))
+        (trans (+-cong (sym (*-identityʳ half)) refl) (trans (sym (distribˡ half 1# _))
+          (indicator half unit b d)))
 
   apply : ∀ {m d} → Form m d → Vec Bool m → Vec Op m → Op
   apply (con a) [] [] x i = a * x i

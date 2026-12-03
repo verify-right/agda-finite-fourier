@@ -201,6 +201,8 @@ Constructive core of the spectral repair theorem: a predictor that is correct at
 
 The coefficients are binomial coefficients of $(1+T)^{c-\mathrm{lo}}$, computed by Pascal recurrences, so they stay integral even when $d!$ vanishes in the ring.
 
+Each query enters through `Queries.variable-op b Q`, the polynomial $\tfrac12-\tfrac12\operatorname{sign}(b)\,X$ evaluated at $Q$ with `Diagonal.apply`; its action on each frequency is the instance of `Diagonal.diagonal-eval` (below) at the eigenvalue $\operatorname{sign}(k_\nu)$.
+
 ### Repair at one frequency
 
 [Checks.agda](src/Fourier/Repair/Checks.agda), [Local.agda](src/Fourier/Repair/Local.agda), [OrderFour.agda](src/Fourier/Repair/OrderFour.agda)
@@ -273,6 +275,25 @@ Lean names use the namespace `OAI.LinearAlgebra.FiniteFourier`; Agda’s `≈` i
 | `BinaryRepair.Product.With.correct` | [`exists_correct_queryPencilRepair`](https://github.com/openai/math/blob/92b516ef8e2abf66c3db7aa31438d3010bc7956f/lean/OAI/LinearAlgebra/FiniteFourier/PrimeFullRepair.lean) | Agda specializes query spectra to binary signs but generalizes the coefficient field to a commutative ring with invertible 2. It takes windows as input. Lean constructs query-pencil stages under primitive-root and size assumptions. |
 
 The [tutorial](docs/017_spectral-repair.md) derives `predict-window` from Pascal recurrences and the binomial identity. The modulo 17 examples compute the repaired outputs by evaluation.
+
+## Polynomial selectors
+
+[Diagonal.agda](src/Fourier/Diagonal.agda), over any commutative ring. Operators are maps `Signal n → Signal n`; `to` is a linear map, such as a Fourier transform, in whose coordinates $Q$ acts diagonally.
+
+| Agda | Mathematical content |
+|---|---|
+| `apply : ∀ {m n} → Vec Carrier m → Op n → Op n` | $p(Q)x$ for $p=c+Xq$, computed as $c\,x+q(Q)(Qx)$. |
+| `diagonal-eval : ∀ {m Q μ} → Diagonal to Q μ → ∀ (p : Vec Carrier m) x ν → to (apply p Q x) ν ≈ eval p (μ ν) * to x ν` | If `to` sends $Q$ to multiplication by $\mu_\nu$, it sends $p(Q)$ to multiplication by $p(\mu_\nu)$. |
+| `Select.select : ∀ y x ν → to (apply (selector y) Q x) ν ≈ y (c ν) * to x ν` | If every eigenvalue is one of the nodes and node differences are units, the Newton interpolant of $y$ (agda-polynomial-algebra's `Polynomial.Newton`) multiplies frequency $\nu$ by $y$ at its node. An indicator $y$ gives the projection onto one eigenvalue. |
+
+[Selectors.agda](src/Algebra/Selectors.agda), over any ring, for orthogonal idempotents $E_\pm$ ($E_\pm^2=E_\pm$, $E_+E_-=E_-E_+=0$) and $\sigma=E_+-E_-$.
+
+| Agda | Mathematical content |
+|---|---|
+| `σ-square`, `select₊`, `select₋` | $\sigma^2=E_++E_-$, $\sigma^2+\sigma=2E_+$, $\sigma^2-\sigma=2E_-$. |
+| `Homogeneous.homogeneous₊`, `Homogeneous.homogeneous₋` | If $x$ commutes with $E_\pm$ and $Z=x\sigma$, then $Z^2\pm xZ=2x^2E_\pm$. |
+
+The homogeneous identities are "Z² ± xZ = 2x²E±" of Lemma 3.2(c) in [A counterexample to the invariant subspace problem on ℓ²][isp], Lean's [`Z_sq_add_smul_xZ`][Lemma2Split.lean], there for block-diagonal operators on $K^D$ with $E_+$, $E_-$ the projections onto the last and the first slot. Here they hold in any ring. The selector $s(s+1)/2$ is the Lagrange interpolant of the indicator of $1$ on the eigenvalues $1,-1,0$ of $\sigma$; [SelectorExamples.agda](src/Fourier/SelectorExamples.agda) computes it over $\mathbb F_{17}$ by `Select` as $9s+9s^2$ and checks by `refl` that it keeps exactly the coordinates with eigenvalue $1$.
 
 ## Character completeness
 
@@ -493,3 +514,5 @@ The transforms are executable functions on vectors; the schedules of ML-KEM (7 l
 [OpenAI PrimeRepairVandermonde.lean]: https://github.com/openai/math/blob/92b516ef8e2abf66c3db7aa31438d3010bc7956f/lean/OAI/LinearAlgebra/FiniteFourier/PrimeRepairVandermonde.lean
 [When Agda met Vampire]: https://arxiv.org/abs/2602.18844
 [Mathlib NTT PR #41924]: https://github.com/leanprover-community/mathlib4/pull/41924
+[isp]: https://github.com/anthropics/formal-math/blob/6bb031d7ecd6f25331359cd20e5d4333f389da9b/isp-hilbert-spaces/paper.pdf
+[Lemma2Split.lean]: https://github.com/anthropics/formal-math/blob/6bb031d7ecd6f25331359cd20e5d4333f389da9b/isp-hilbert-spaces/Minimal/Lemma2Split.lean#L161
